@@ -21,7 +21,7 @@ final class ErrorState extends GameState {
 final class PlayGameState extends GameState {
   PlayGameState({required this.result, required this.score});
 
-  final GameResult result;
+  final GameResult? result;
   final Score score;
 
   @override

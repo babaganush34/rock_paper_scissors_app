@@ -21,8 +21,9 @@ final talkerFlutter = TalkerFlutter.init(
   ),
 );
 
-void main() {
-  configureDependencies();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureDependencies();
   getIt.registerSingleton<Talker>(talkerFlutter);
   Bloc.observer = TalkerBlocObserver(
     talker: talkerFlutter,

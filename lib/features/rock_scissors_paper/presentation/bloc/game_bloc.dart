@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
@@ -77,7 +75,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   }
 
   void _onLoadScore(LoadScoreEvent event, Emitter<GameState> emit) async {
-    emit(LoadingState());
     _score = await _loadScoreUsecase.execute(null);
+    emit(PlayGameState(score: _score, result: null));
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rock_scissors_paper_app/core/constants/app_constants.dart';
 import 'package:rock_scissors_paper_app/core/di/inject_module.dart';
 import 'package:rock_scissors_paper_app/core/extensions/images_extension.dart';
 import 'package:rock_scissors_paper_app/core/extensions/win_condition_color_extension.dart';
@@ -47,12 +48,29 @@ class _GamePageState extends State<GamePage> {
             ),
           ],
         ),
-        body: BlocBuilder<GameBloc, GameState>(
+        body: BlocConsumer<GameBloc, GameState>(
+          listener: (context, state) {
+            if (state is ErrorState) {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  icon: const Icon(Icons.error, color: Colors.red),
+                  title: Text(state.toString()),
+                  content: const Text(
+                    'An error occurred while processing the game.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('OK'),
+                    ),
+                  ],
+                ),
+              );
+            }
+          },
           bloc: _bloc,
           builder: (context, state) {
-            if (state is ErrorState) {
-              return Center(child: Text('ERROR!'));
-            }
             return _buildGameBody(state);
           },
         ),
@@ -67,20 +85,23 @@ class _GamePageState extends State<GamePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(height: 20),
+        SizedBox(height: AppConstants.mediumHeight),
         Column(
           children: [
             Text(
               'Bot: ${score.botCount} VS User: ${score.userCount}',
-              style: TextStyle(fontSize: 40),
+              style: TextStyle(fontSize: AppConstants.largeHeight),
             ),
             Text(
               result?.outcome.interpret ?? 'Your turn',
-              style: TextStyle(fontSize: 40, color: result?.outcome.color),
+              style: TextStyle(
+                fontSize: AppConstants.largeHeight,
+                color: result?.outcome.color,
+              ),
             ),
           ],
         ),
-        SizedBox(height: 40),
+        SizedBox(height: AppConstants.largeHeight),
         Expanded(
           child: isLoading
               ? Center(child: CircularProgressIndicator())
@@ -89,12 +110,21 @@ class _GamePageState extends State<GamePage> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     result != null
-                        ? Image.asset(result.botChoice.imagePath, height: 100)
-                        : Icon(Icons.help_outline, size: 100),
+                        ? Image.asset(
+                            result.botChoice.imagePath,
+                            height: AppConstants.hugeSize,
+                          )
+                        : Icon(Icons.help_outline, size: AppConstants.hugeSize),
                     Divider(),
                     result != null
-                        ? Image.asset(result.userChoice.imagePath, height: 100)
-                        : Icon(Icons.person_outline, size: 100),
+                        ? Image.asset(
+                            result.userChoice.imagePath,
+                            height: AppConstants.hugeSize,
+                          )
+                        : Icon(
+                            Icons.person_outline,
+                            size: AppConstants.hugeSize,
+                          ),
                   ],
                 ),
         ),
