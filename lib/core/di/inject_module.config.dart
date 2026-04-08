@@ -11,6 +11,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:talker_flutter/talker_flutter.dart' as _i207;
 
 import '../../features/rock_scissors_paper/data/datasources/local_datasources/counts_local_datasource.dart'
@@ -27,16 +28,22 @@ import '../../features/rock_scissors_paper/domain/usecases/play_game_usecase.dar
     as _i11;
 import '../../features/rock_scissors_paper/presentation/bloc/game_bloc.dart'
     as _i432;
+import 'inject_module.dart' as _i394;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
-  _i174.GetIt init({
+  Future<_i174.GetIt> init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
-  }) {
+  }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final registerModule = _$RegisterModule();
+    await gh.factoryAsync<_i460.SharedPreferences>(
+      () => registerModule.prefs,
+      preResolve: true,
+    );
     gh.lazySingleton<_i839.CountsLocalDatasource>(
-      () => _i839.CountsLocalDatasource(),
+      () => _i839.CountsLocalDatasource(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i1039.GameRepository>(
       () => _i1037.GameRepositoryImpl(gh<_i839.CountsLocalDatasource>()),
@@ -61,3 +68,5 @@ extension GetItInjectableX on _i174.GetIt {
     return this;
   }
 }
+
+class _$RegisterModule extends _i394.RegisterModule {}
